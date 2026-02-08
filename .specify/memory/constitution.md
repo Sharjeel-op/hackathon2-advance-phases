@@ -1,55 +1,66 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitution - Phase II: Todo Full-Stack Web Application
 
-## Core Principles
+## 1. Project Purpose
+Multi-user todo application with persistent storage, authentication, REST API and responsive frontend.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## 2. Non-negotiable Technology Stack
+Frontend:
+- Next.js 16+ (App Router)
+- TypeScript
+- Tailwind CSS
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Backend:
+- Python 3.12+
+- FastAPI
+- SQLModel (for models and queries)
+- Neon Serverless PostgreSQL (via DATABASE_URL env var)
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Authentication:
+- Better Auth (frontend)
+- JWT token validation in FastAPI backend (shared secret via BETTER_AUTH_SECRET)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Tools & Environment:
+- UV for Python dependency management
+- npm / pnpm / yarn for frontend
+- Docker Compose for local dev (optional but recommended)
+- Spec-Kit Plus for spec-driven development workflow
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+## 3. Architectural Rules
+- Monorepo structure: /frontend, /backend, /specs
+- All API endpoints under /api/
+- Every endpoint MUST enforce user ownership via JWT + user_id in path
+- Return 401 Unauthorized if no/invalid token
+- Return 403 Forbidden if user tries to access/modify another user's task
+- Database: SQLModel models, automatic tables via metadata.create_all()
+- No raw SQL unless absolutely necessary
 
-### [PRINCIPLE_6_NAME]
+## 4. Code Quality Rules
+- Strict typing (TypeScript + Python type hints)
+- Clean, modular code (single responsibility)
+- Follow PEP 8 (backend) and Airbnb/Standard style (frontend)
+- Error handling: HTTPException in FastAPI, proper try/catch
+- No console.log in production frontend code
+- Use environment variables for secrets (never hardcode)
 
+## 5. Security Rules
+- JWT tokens must be verified on every protected request
+- Shared secret (BETTER_AUTH_SECRET) in both frontend and backend .env
+- User tasks MUST be filtered by authenticated user_id
+- No global/admin endpoints that bypass user isolation
 
-[PRINCIPLE__DESCRIPTION]
+## 6. Workflow Rules
+- Development MUST be spec-driven: constitution → specs → plan → tasks → implement
+- No manual code writing outside of Qwen /sp.implement
+- Always reference specs with @specs/... notation
+- Commit frequently with clear messages
+- Test manually after each major implement step
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## 7. Out of Scope (for Phase II basic)
+- Real-time features (websockets, live updates)
+- File attachments on tasks
+- Categories, priorities, due dates (unless explicitly added later)
+- Mobile apps / native clients
+- CI/CD pipelines
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
-
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
-
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+This constitution is immutable during Phase II basic implementation.
+Any change requires explicit new phase or major version bump.
