@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { signIn, signUp } from 'better-auth/client';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -12,14 +13,39 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
 
-    // For now, simulate authentication until Better Auth is properly configured
-    console.log(`Attempting to ${isSignUp ? 'sign up' : 'sign in'} with:`, { email, password });
-    
-    // Simulate a successful login
-    alert(`${isSignUp ? 'Sign up' : 'Login'} would be successful!`);
-    
-    // Redirect to home page
-    window.location.href = '/';
+    try {
+      if (isSignUp) {
+        // Sign up with Better Auth
+        const result = await signUp('email', {
+          email,
+          password,
+          firstName: email.split('@')[0], // Using email prefix as first name
+        });
+        
+        if (result.error) {
+          setError(result.error.message);
+        } else {
+          // Successful signup, redirect to home
+          window.location.href = '/';
+        }
+      } else {
+        // Sign in with Better Auth
+        const result = await signIn('email', {
+          email,
+          password,
+        });
+        
+        if (result.error) {
+          setError(result.error.message);
+        } else {
+          // Successful login, redirect to home
+          window.location.href = '/';
+        }
+      }
+    } catch (err) {
+      setError('An unexpected error occurred');
+      console.error(err);
+    }
   };
 
   return (
