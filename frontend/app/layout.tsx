@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-
-// NOTE: SessionProvider from better-auth/react is not available in the installed version
-// Need to install/configure better-auth properly to enable session management
+import { cookies } from 'next/headers';
+import { AuthProvider } from 'better-auth/react';
 
 export const metadata: Metadata = {
   title: 'Todo App',
@@ -17,7 +16,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-gray-50">
-        {children}
+        <AuthProvider
+          fetchConfig={{
+            baseUrl: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || 'http://localhost:8000',
+            cookiePrefix: 'better-auth'
+          }}
+          cookies={cookies()}
+        >
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

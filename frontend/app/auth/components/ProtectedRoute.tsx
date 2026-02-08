@@ -1,15 +1,22 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useSession } from 'better-auth/react';
+import { useRouter, redirect } from 'next/navigation';
 import { useEffect } from 'react';
 
-// NOTE: This is a placeholder implementation until Better Auth is properly configured
-// The actual implementation would use useSession from better-auth/react
-
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  // For now, we'll just render the children
-  // In a real implementation, this would check authentication status
-  // and redirect to login if the user is not authenticated
+  const { data: session, isPending } = useSession();
   
+  if (isPending) {
+    // Show loading state while checking session
+    return <div>Loading...</div>;
+  }
+  
+  if (!session?.user) {
+    // Redirect to login if not authenticated
+    redirect('/login');
+    return null; // This line won't be reached due to redirect, but added for type safety
+  }
+
   return <>{children}</>;
 }
