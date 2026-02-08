@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn, signUp } from 'better-auth/client';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -14,36 +13,33 @@ export default function LoginPage() {
     setError('');
 
     try {
-      if (isSignUp) {
-        // Sign up with Better Auth
-        const result = await signUp('email', {
+      // Call the backend API for authentication
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/${isSignUp ? 'register' : 'login'}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           email,
           password,
-          firstName: email.split('@')[0], // Using email prefix as first name
-        });
-        
-        if (result.error) {
-          setError(result.error.message);
-        } else {
-          // Successful signup, redirect to home
-          window.location.href = '/';
-        }
-      } else {
-        // Sign in with Better Auth
-        const result = await signIn('email', {
-          email,
-          password,
-        });
-        
-        if (result.error) {
-          setError(result.error.message);
-        } else {
-          // Successful login, redirect to home
-          window.location.href = '/';
-        }
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Authentication failed');
       }
-    } catch (err) {
-      setError('An unexpected error occurred');
+
+      // Store the token in localStorage
+      if (data.access_token) {
+        localStorage.setItem('auth-token', data.access_token);
+      }
+
+      // Redirect to home page
+      window.location.href = '/';
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred');
       console.error(err);
     }
   };
